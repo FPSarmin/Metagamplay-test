@@ -6,4 +6,6 @@ docker-compose up --build
 
 python main.py
 
-Предварительно установив requirements.txt
+Предварительно установив пакеты из requirements.txt
+
+Использовался python 3.12

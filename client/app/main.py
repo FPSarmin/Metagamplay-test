@@ -124,7 +124,6 @@ class InteractiveClient:
 
     @COMMON_RETRY
     async def get_items(self):
-        """Получение предметов с кэшированием"""
         cache_key = "all_items"
 
         if cache_key in items_cache:
@@ -135,7 +134,6 @@ class InteractiveClient:
             async with self.session.get(f"{self.server_url}/items") as resp:
                 if resp.status == 200:
                     items = await resp.json()
-                    # Сохранение в кэш
                     items_cache[cache_key] = items
                     self.logger.warning("Предметы сохранены в кэш")
                     return items
@@ -148,7 +146,6 @@ class InteractiveClient:
 
     @COMMON_RETRY
     async def show_items(self, filter=None):
-        """Показать все доступные предметы"""
         try:
                 items = await self.get_items()
 
@@ -156,7 +153,6 @@ class InteractiveClient:
                     console.print("[yellow]Нет доступных предметов[/]")
                     return
 
-                # Создаем красивую таблицу
                 table = Table(title="Доступные предметы", box=box.ROUNDED)
                 table.add_column("ID", style="cyan", width=4)
                 table.add_column("Название", style="magenta")
@@ -201,13 +197,11 @@ class InteractiveClient:
             console.print(panel)
 
             # Показываем самые дорогие доступные предметы
-            async with self.session.get(f"{self.server_url}/items") as resp:
-                if resp.status == 200:
-                    items = await resp.json()
-                    affordable = [item for item in items if item["price"] <= credits \
-                                  and item["name"] not in self.current_account.get("items", [])]
-                    if affordable:
-                        console.print(f"\nВы можете купить: {', '.join(item['name'] for item in affordable)}")
+            items = await self.get_items()
+            affordable = [item for item in items if item["price"] <= credits \
+                          and item["name"] not in self.current_account.get("items", [])]
+            if affordable:
+                console.print(f"\nВы можете купить: {', '.join(item['name'] for item in affordable)}")
         else:
             console.print("[red]Сначала войдите в аккаунт (команда login)[/]")
 
@@ -225,7 +219,9 @@ class InteractiveClient:
             f"{self.server_url}/buy/{self.current_account['nickname']}/{item_name}"
         ) as resp:
             if resp.status == 200:
-                self.current_account = await resp.json()
+                data = await resp.json()
+                self.current_account = data
+                account_cache[self.current_account['nickname']] = data
                 console.print(f"[green]Куплено: {item_name}[/green]")
             else:
                 error = await resp.json()
@@ -241,7 +237,9 @@ class InteractiveClient:
             f"{self.server_url}/sell/{self.current_account['nickname']}/{item_name}"
         ) as resp:
             if resp.status == 200:
-                self.current_account = await resp.json()
+                data = await resp.json()
+                self.current_account = data
+                account_cache[self.current_account['nickname']] = data
                 console.print(f"[green]Продано: {item_name}[/green]")
             else:
                 error = await resp.json()
