@@ -1,0 +1,9 @@
+{
+  "MONGO_URL": "mongodb://root:example@mongodb:27017",
+  "CREDITS_RANGE": [100, 1000],
+  "ITEMS": [
+    {"name": "Корабль М1", "price": 1000},
+    {"name": "Турель", "price": 500},
+    {"name": "Миномет", "price": 300}
+  ]
+}

@@ -1,0 +1,34 @@
+version: '3.8'
+
+services:
+  mongodb:
+    image: mongo:6.0
+    container_name: metagameplay_mongodb
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: example
+    volumes:
+      - mongodb_data:/data/db
+    ports:
+      - "27017:27017"
+    networks:
+      - metagameplay_net
+
+  server:
+    build: ./server
+    container_name: metagameplay_server
+    depends_on:
+      - mongodb
+    environment:
+      MONGO_URL: "mongodb://root:example@mongodb:27017"
+    ports:
+      - "8000:8000"
+    networks:
+      - metagameplay_net
+
+volumes:
+  mongodb_data:
+
+networks:
+  metagameplay_net:
+    driver: bridge
